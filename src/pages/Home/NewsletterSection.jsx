@@ -1,6 +1,5 @@
 // src/components/Home/NewsletterSection.jsx
 
-import { useContext } from "react";
 import {
   Box,
   Button,
@@ -12,75 +11,111 @@ import {
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 
-import StorefrontContext from "../../context/StorefrontContext";
-
-export default function NewsletterSection() {
+export default function NewsletterSection({ data }) {
   const theme = useTheme();
 
-  const { business, home } = useContext(StorefrontContext);
+  const newsletterTheme = theme.custom?.newsletter ?? {};
 
-  const newsletter = theme.custom?.newsletter ?? {};
+  const { title, subtitle, description, buttonText, placeholder } = data || {};
 
   return (
     <Box
       component="section"
       sx={{
-        py: { xs: 6, md: 8 },
+        py: {
+          xs: 6,
+          md: 8,
+        },
         bgcolor: "background.default",
       }}
     >
       <Container maxWidth="md">
         <Paper
-          elevation={newsletter.elevation ?? 0}
+          elevation={newsletterTheme.elevation ?? 0}
           sx={{
-            borderRadius: newsletter.radius ?? theme.shape.borderRadius * 2,
-            bgcolor: "background.paper",
-            border: 1,
-            borderColor: "divider",
             p: {
-              xs: 3,
-              md: 5,
+              xs: 4,
+              md: 6,
             },
+
             textAlign: "center",
+
+            borderRadius:
+              newsletterTheme.radius ?? theme.shape.borderRadius * 2,
+
+            border: "1px solid",
+
+            borderColor: "divider",
+
+            bgcolor: "background.paper",
           }}
         >
-          <Typography variant="h4" fontWeight={700} gutterBottom>
-            {home?.newsletter?.title ??
-              `Stay connected with ${business?.name || "our store"}`}
-          </Typography>
+          {title && (
+            <Typography variant="h4" fontWeight={700} gutterBottom>
+              {title}
+            </Typography>
+          )}
 
-          <Typography
-            variant="body1"
-            color="text.secondary"
-            sx={{
-              mb: 4,
-              maxWidth: 560,
-              mx: "auto",
-            }}
-          >
-            {home?.newsletter?.subtitle ??
-              "Subscribe to receive product launches, offers and exclusive updates."}
-          </Typography>
+          {subtitle && (
+            <Typography
+              variant="h6"
+              color="text.secondary"
+              sx={{
+                mb: 2,
+
+                maxWidth: 720,
+
+                mx: "auto",
+
+                fontWeight: 400,
+              }}
+            >
+              {subtitle}
+            </Typography>
+          )}
+
+          {description && (
+            <Typography
+              variant="body1"
+              color="text.secondary"
+              sx={{
+                mb: 5,
+
+                maxWidth: 640,
+
+                mx: "auto",
+              }}
+            >
+              {description}
+            </Typography>
+          )}
 
           <Stack
             direction={{
               xs: "column",
               md: "row",
             }}
+            spacing={0}
             sx={{
-              maxWidth: 650,
+              maxWidth: 700,
+
               mx: "auto",
-              border: 1,
-              borderColor: "divider",
-              borderRadius: 999,
+
               overflow: "hidden",
+
+              borderRadius: 999,
+
+              border: "1px solid",
+
+              borderColor: "divider",
+
               bgcolor: "background.default",
             }}
           >
             <TextField
               fullWidth
-              placeholder="Enter your email address"
               variant="standard"
+              placeholder={placeholder || "Enter your email"}
               InputProps={{
                 disableUnderline: true,
               }}
@@ -88,7 +123,7 @@ export default function NewsletterSection() {
                 px: 3,
 
                 "& .MuiInputBase-root": {
-                  height: 56,
+                  height: 58,
                 },
 
                 "& input": {
@@ -98,23 +133,23 @@ export default function NewsletterSection() {
             />
 
             <Button
-              variant="contained"
+              variant={newsletterTheme.buttonVariant ?? "contained"}
               sx={{
                 minWidth: {
                   xs: "100%",
                   md: 180,
                 },
 
-                borderRadius: 0,
+                height: 58,
 
                 px: 5,
 
-                height: 56,
+                borderRadius: 0,
 
                 flexShrink: 0,
               }}
             >
-              Subscribe
+              {buttonText || "Subscribe"}
             </Button>
           </Stack>
         </Paper>

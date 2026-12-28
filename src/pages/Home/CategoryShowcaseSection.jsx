@@ -1,36 +1,41 @@
 // src/components/Home/CategoryShowcaseSection.jsx
 
-import { useContext } from "react";
 import { Box, Button, Container, Stack } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
-
-import StorefrontContext from "../../context/StorefrontContext";
+import { alpha, useTheme } from "@mui/material/styles";
 
 const FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=1600&q=80";
 
-export default function CategoryShowcaseSection() {
+export default function CategoryShowcaseSection({ data }) {
   const theme = useTheme();
 
-  const { home } = useContext(StorefrontContext);
+  const showcaseTheme = theme.custom?.showcase ?? {};
 
-  const showcase = theme.custom?.showcase ?? {};
+  const {
+    title,
+    subtitle,
+    banner,
+    primaryCTA,
+    secondaryCTA,
+    categories = [],
+  } = data || {};
 
-  // Priority:
-  // 1. Storefront API
-  // 2. Theme
-  // 3. Default fallback
-  const bannerImage =
-    home?.showcase?.image ||
-    home?.showcaseImage ||
-    showcase.image ||
-    FALLBACK_IMAGE;
+  const bannerImage = banner?.image || showcaseTheme.image || FALLBACK_IMAGE;
+
+  const bannerAlt = banner?.alt || title || "Category Showcase";
+
+  const showOverlay = banner?.overlay ?? true;
+
+  const overlayOpacity = banner?.overlayOpacity ?? 0.45;
 
   return (
     <Box
       component="section"
       sx={{
-        py: { xs: 3, md: 5 },
+        py: {
+          xs: 3,
+          md: 5,
+        },
         bgcolor: "background.default",
       }}
     >
@@ -39,74 +44,159 @@ export default function CategoryShowcaseSection() {
           sx={{
             position: "relative",
             overflow: "hidden",
-            borderRadius: showcase.imageRadius ?? theme.shape.borderRadius * 2,
-            boxShadow: showcase.imageElevation ?? theme.shadows[2],
+
+            borderRadius:
+              showcaseTheme.imageRadius ?? theme.shape.borderRadius * 2,
+
+            boxShadow: showcaseTheme.imageElevation ?? theme.shadows[3],
           }}
         >
           <Box
             component="img"
             src={bannerImage}
-            alt="Featured Banner"
+            alt={bannerAlt}
             sx={{
               width: "100%",
+
               height: {
                 xs: 340,
-                sm: 300,
-                md: 360,
-                lg: 820,
+                sm: 420,
+                md: 520,
+                lg: 720,
               },
+
               objectFit: "cover",
+
               objectPosition: "center",
+
               display: "block",
+
               bgcolor: "background.paper",
             }}
           />
 
-          {/* Overlay */}
-          <Box
-            sx={{
-              position: "absolute",
-              inset: 0,
-              background:
-                "linear-gradient(to top, rgba(0,0,0,.45), rgba(0,0,0,.05))",
-            }}
-          />
+          {showOverlay && (
+            <Box
+              sx={{
+                position: "absolute",
+                inset: 0,
 
-          {/* CTA */}
+                background: `linear-gradient(
+                  to top,
+                  ${alpha("#000", overlayOpacity)},
+                  rgba(0,0,0,.08)
+                )`,
+              }}
+            />
+          )}
+
           <Stack
-            direction="row"
-            spacing={2}
+            spacing={3}
+            alignItems="center"
             sx={{
               position: "absolute",
+
               left: "50%",
-              bottom: {
-                xs: 16,
-                md: 24,
+              top: "50%",
+
+              transform: "translate(-50%, -50%)",
+
+              width: {
+                xs: "90%",
+                md: "70%",
               },
-              transform: "translateX(-50%)",
+
+              textAlign: "center",
+
+              color: "#fff",
+
+              zIndex: 2,
             }}
           >
-            <Button
-              variant={showcase.secondaryButtonVariant ?? "outlined"}
-              color="inherit"
-              sx={{
-                color: "#fff",
-                borderColor: "rgba(255,255,255,.75)",
-                bgcolor: "rgba(255,255,255,.08)",
-                backdropFilter: "blur(8px)",
+            {title && (
+              <Box
+                component="h2"
+                sx={{
+                  m: 0,
 
-                "&:hover": {
-                  bgcolor: "rgba(255,255,255,.18)",
-                  borderColor: "#fff",
-                },
+                  fontSize: {
+                    xs: "2rem",
+                    md: "3rem",
+                  },
+
+                  fontWeight: 800,
+
+                  lineHeight: 1.1,
+                }}
+              >
+                {title}
+              </Box>
+            )}
+
+            {subtitle && (
+              <Box
+                component="p"
+                sx={{
+                  m: 0,
+
+                  maxWidth: 720,
+
+                  fontSize: {
+                    xs: "1rem",
+                    md: "1.15rem",
+                  },
+
+                  opacity: 0.92,
+                }}
+              >
+                {subtitle}
+              </Box>
+            )}
+
+            <Stack
+              direction={{
+                xs: "column",
+                sm: "row",
               }}
+              spacing={2}
             >
-              Learn More
-            </Button>
+              {secondaryCTA && (
+                <Button
+                  href={secondaryCTA.link}
+                  variant={showcaseTheme.secondaryButtonVariant ?? "outlined"}
+                  color="inherit"
+                  sx={{
+                    color: "#fff",
 
-            <Button variant={showcase.primaryButtonVariant ?? "contained"}>
-              Buy Now
-            </Button>
+                    borderColor: "rgba(255,255,255,.7)",
+
+                    bgcolor: "rgba(255,255,255,.08)",
+
+                    backdropFilter: "blur(8px)",
+
+                    px: 4,
+
+                    "&:hover": {
+                      bgcolor: "rgba(255,255,255,.16)",
+                    },
+                  }}
+                >
+                  {secondaryCTA.text}
+                </Button>
+              )}
+
+              {primaryCTA && (
+                <Button
+                  href={primaryCTA.link}
+                  variant={showcaseTheme.primaryButtonVariant ?? "contained"}
+                  sx={{
+                    px: 4,
+                  }}
+                >
+                  {primaryCTA.text}
+                </Button>
+              )}
+            </Stack>
           </Stack>
         </Box>
       </Container>

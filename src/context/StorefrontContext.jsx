@@ -45,7 +45,7 @@ const StorefrontContext = createContext({
 
   seo: null,
 
-  refreshStorefront: async () => {},
+  \: async () => {},
 });
 
 export default StorefrontContext;

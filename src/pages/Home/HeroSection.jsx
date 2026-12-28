@@ -1,4 +1,6 @@
+//
 // src/pages/Home/HeroSection.jsx
+//
 
 import { useContext, useMemo } from "react";
 
@@ -58,12 +60,12 @@ const HERO_IMAGES = {
    Hero Section
 ========================================================== */
 
-export default function HeroSection() {
+export default function HeroSection({ heroSection = {} }) {
   const theme = useTheme();
 
   const {
     business,
-    home,
+    // home,
     products,
     collections,
     offers,
@@ -72,20 +74,28 @@ export default function HeroSection() {
   } = useContext(StorefrontContext);
 
   /* ==========================================================
-     Theme Configuration
+     Theme
   ========================================================== */
 
   const heroTheme = theme.custom?.hero || {};
-
   const runtimeHero = storefrontTheme?.hero || {};
 
-  const category = business?.category?.key || theme.name || "default";
+  const category = business?.category?.key || "default";
 
   /* ==========================================================
-     Hero Content
+     Hero Content (Priority)
+     Props
+       ↓
+     Storefront Context
+       ↓
+     Defaults
   ========================================================== */
 
-  const hero = home?.hero || {};
+  const hero = {
+    // ...(home?.hero || {}),
+    ...heroSection,
+  };
+  console.log("hero section", hero.title);
 
   const title = hero.title || `Discover ${business?.name || "Our Store"}`;
 
@@ -96,12 +106,22 @@ export default function HeroSection() {
 
   const image = hero.image || HERO_IMAGES[category] || HERO_IMAGES.default;
 
+  const primaryCTA = {
+    text: hero?.cta?.text || "Shop Now",
+    link: hero?.cta?.link || "/products",
+  };
+
+  const secondaryCTA = {
+    text: hero?.secondaryCta?.text || "Explore Collections",
+    link: hero?.secondaryCta?.link || "/collections",
+  };
+
   const logo = business?.logoUrl || business?.logo || undefined;
 
   const featuredOffer = offers?.[0];
 
   /* ==========================================================
-     Average Rating
+     Rating
   ========================================================== */
 
   const rating = useMemo(() => {
@@ -167,50 +187,37 @@ export default function HeroSection() {
         bgcolor: "background.default",
       }}
     >
-      {/* Background gradients */}
-      {/* Part 2 */}
-
       <Container maxWidth="xl">
         <Box
           sx={{
             display: "flex",
-
-            gridTemplateColumns: {
-              xs: "1fr",
-              lg: "1fr 1fr",
-            },
-
             alignItems: "center",
-
             gap: {
               xs: 8,
               lg: 10,
             },
-
             minHeight: {
               md: "92vh",
             },
-
             py: {
               xs: 8,
               md: 12,
             },
           }}
         >
+          {/* ================= LEFT ================= */}
+
           <Stack
             spacing={4}
             sx={{
               position: "relative",
               zIndex: 2,
-
               order: {
                 xs: 1,
                 lg: reverse ? 2 : 1,
               },
             }}
           >
-            {/* Premium Store Badge */}
-
             <Chip
               avatar={
                 <Avatar src={logo}>{!logo && business?.name?.charAt(0)}</Avatar>
@@ -220,43 +227,23 @@ export default function HeroSection() {
               variant="outlined"
               sx={{
                 alignSelf: "flex-start",
-
                 px: 1.5,
-
                 py: 3,
-
                 fontWeight: 700,
-
                 borderRadius: 999,
-
                 bgcolor: alpha(theme.palette.background.paper, 0.75),
-
                 backdropFilter: "blur(18px)",
-
                 borderColor: alpha(theme.palette.primary.main, 0.18),
-
-                boxShadow: `0 12px 32px ${alpha(
-                  theme.palette.primary.main,
-                  0.12,
-                )}`,
               }}
             />
-
-            {/* Heading */}
 
             <Typography
               variant="h1"
               sx={{
                 maxWidth: 760,
-
                 fontWeight: 900,
-
                 lineHeight: 0.92,
-
                 letterSpacing: "-0.05em",
-
-                color: "text.primary",
-
                 fontSize: {
                   xs: "3rem",
                   sm: "4rem",
@@ -268,23 +255,16 @@ export default function HeroSection() {
               {title}
             </Typography>
 
-            {/* Subtitle */}
-
             <Typography
               variant="h6"
               color="text.secondary"
               sx={{
                 maxWidth: 640,
-
                 lineHeight: 1.9,
-
-                fontWeight: 400,
               }}
             >
               {subtitle}
             </Typography>
-
-            {/* CTA */}
 
             <Stack
               direction={{
@@ -292,77 +272,42 @@ export default function HeroSection() {
                 sm: "row",
               }}
               spacing={2}
-              sx={{
-                pt: 1,
-              }}
             >
               <Button
+                href={primaryCTA.link}
+                variant={heroTheme.primaryButtonVariant || "contained"}
                 size="large"
                 endIcon={<ArrowForwardRoundedIcon />}
-                variant={heroTheme.primaryButtonVariant || "contained"}
                 sx={{
                   px: 5,
                   py: 1.8,
-
-                  fontWeight: 700,
-
                   borderRadius: 999,
-
-                  boxShadow: `0 16px 36px ${alpha(
-                    theme.palette.primary.main,
-                    0.35,
-                  )}`,
-
-                  "&:hover": {
-                    transform: "translateY(-2px)",
-
-                    boxShadow: `0 22px 46px ${alpha(
-                      theme.palette.primary.main,
-                      0.45,
-                    )}`,
-                  },
-
-                  transition: "all .25s ease",
+                  fontWeight: 700,
                 }}
               >
-                Shop Now
+                {primaryCTA.text}
               </Button>
 
               <Button
-                size="large"
+                href={secondaryCTA.link}
                 variant={heroTheme.secondaryButtonVariant || "outlined"}
+                size="large"
                 sx={{
                   px: 5,
-
                   py: 1.8,
-
-                  fontWeight: 700,
-
                   borderRadius: 999,
-
-                  bgcolor: alpha(theme.palette.background.paper, 0.45),
-
-                  backdropFilter: "blur(12px)",
-
-                  "&:hover": {
-                    bgcolor: alpha(theme.palette.background.paper, 0.75),
-                  },
+                  fontWeight: 700,
                 }}
               >
-                Explore Collections
+                {secondaryCTA.text}
               </Button>
             </Stack>
-
-            {/* Social Proof */}
 
             <Stack
               direction="row"
               spacing={3}
               alignItems="center"
               flexWrap="wrap"
-              sx={{
-                pt: 1,
-              }}
             >
               <Stack direction="row" spacing={-1}>
                 {[1, 2, 3, 4].map((item) => (
@@ -371,14 +316,9 @@ export default function HeroSection() {
                     sx={{
                       width: 42,
                       height: 42,
-
-                      border: "3px solid",
-
-                      borderColor: "background.paper",
-
                       bgcolor: "primary.main",
-
-                      fontWeight: 700,
+                      border: "3px solid",
+                      borderColor: "background.paper",
                     }}
                   >
                     {item}
@@ -394,9 +334,7 @@ export default function HeroSection() {
                     }}
                   />
 
-                  <Typography variant="subtitle1" fontWeight={800}>
-                    {rating.toFixed(1)}
-                  </Typography>
+                  <Typography fontWeight={800}>{rating.toFixed(1)}</Typography>
 
                   <Typography variant="body2" color="text.secondary">
                     ({reviews?.length || 2500}+ Reviews)
@@ -409,8 +347,6 @@ export default function HeroSection() {
               </Box>
             </Stack>
 
-            {/* Stats */}
-
             {showStats && (
               <Stack
                 direction={{
@@ -418,9 +354,6 @@ export default function HeroSection() {
                   sm: "row",
                 }}
                 spacing={3}
-                sx={{
-                  pt: 2,
-                }}
               >
                 {stats.map((item) => (
                   <Paper
@@ -428,37 +361,14 @@ export default function HeroSection() {
                     elevation={0}
                     sx={{
                       flex: 1,
-
                       p: 3,
-
                       borderRadius: 4,
-
-                      bgcolor: alpha(theme.palette.background.paper, 0.72),
-
-                      backdropFilter: "blur(18px)",
-
-                      border: `1px solid ${alpha(
-                        theme.palette.primary.main,
-                        0.08,
-                      )}`,
-
-                      transition: ".25s",
-
-                      "&:hover": {
-                        transform: "translateY(-6px)",
-
-                        boxShadow: `0 18px 40px ${alpha(
-                          theme.palette.primary.main,
-                          0.15,
-                        )}`,
-                      },
                     }}
                   >
                     <Stack direction="row" spacing={2} alignItems="center">
                       <Avatar
                         sx={{
                           bgcolor: alpha(theme.palette.primary.main, 0.12),
-
                           color: "primary.main",
                         }}
                       >
@@ -480,16 +390,7 @@ export default function HeroSection() {
               </Stack>
             )}
 
-            {/* Trust Line */}
-
-            <Stack
-              direction="row"
-              spacing={1}
-              alignItems="center"
-              sx={{
-                pt: 1,
-              }}
-            >
+            <Stack direction="row" spacing={1} alignItems="center">
               <VerifiedRoundedIcon color="success" fontSize="small" />
 
               <Typography variant="body2" color="text.secondary">
@@ -498,29 +399,18 @@ export default function HeroSection() {
             </Stack>
           </Stack>
 
-          <Stack
-            spacing={4}
-            sx={{
-              order: {
-                xs: 1,
-                lg: reverse ? 2 : 1,
-              },
-            }}
-          ></Stack>
-
+          {/* ================= RIGHT (continues in Part 2) ================= */}
           <Box
             sx={{
               position: "relative",
-
               minHeight: {
                 xs: 520,
                 md: 760,
               },
-
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-
+              flex: 1,
               order: {
                 xs: 2,
                 lg: reverse ? 1 : 2,
@@ -546,8 +436,8 @@ export default function HeroSection() {
                 borderRadius: "50%",
 
                 background: `radial-gradient(circle,
-        ${alpha(theme.palette.primary.main, 0.28)} 0%,
-        transparent 72%)`,
+      ${alpha(theme.palette.primary.main, 0.28)} 0%,
+      transparent 72%)`,
 
                 filter: "blur(70px)",
 
@@ -558,10 +448,12 @@ export default function HeroSection() {
                     transform: "scale(.92)",
                     opacity: 0.55,
                   },
+
                   "50%": {
                     transform: "scale(1.05)",
                     opacity: 1,
                   },
+
                   "100%": {
                     transform: "scale(.92)",
                     opacity: 0.55,
@@ -592,7 +484,7 @@ export default function HeroSection() {
               }}
             />
 
-            {/* Main Image */}
+            {/* Main Hero Image */}
 
             <Paper
               elevation={0}
@@ -618,8 +510,8 @@ export default function HeroSection() {
                 border: `1px solid ${alpha(theme.palette.primary.main, 0.08)}`,
 
                 boxShadow: `
-        0 40px 80px ${alpha(theme.palette.common.black, 0.16)},
-        0 8px 24px ${alpha(theme.palette.primary.main, 0.12)}`,
+      0 40px 80px ${alpha(theme.palette.common.black, 0.16)},
+      0 8px 24px ${alpha(theme.palette.primary.main, 0.12)}`,
 
                 transition: ".45s",
 
@@ -628,12 +520,11 @@ export default function HeroSection() {
                 },
               }}
             >
-              {/* Gradient */}
-
               <Box
                 sx={{
                   position: "absolute",
                   inset: 0,
+                  zIndex: 2,
 
                   background: `linear-gradient(
           180deg,
@@ -641,8 +532,6 @@ export default function HeroSection() {
           transparent,
           ${alpha(theme.palette.common.black, 0.22)}
         )`,
-
-                  zIndex: 2,
                 }}
               />
 
@@ -653,7 +542,6 @@ export default function HeroSection() {
                 sx={{
                   width: "100%",
                   height: "100%",
-
                   objectFit: "cover",
 
                   transition: "1.2s",
@@ -665,7 +553,7 @@ export default function HeroSection() {
               />
             </Paper>
 
-            {/* VERIFIED */}
+            {/* Verified Card */}
 
             {showVerifiedCard && (
               <Paper
@@ -727,7 +615,7 @@ export default function HeroSection() {
               </Paper>
             )}
 
-            {/* OFFER */}
+            {/* Offer Card */}
 
             {showOfferCard && (
               <Paper
@@ -768,7 +656,12 @@ export default function HeroSection() {
                 <Stack direction="row" spacing={1} alignItems="center">
                   <LocalOfferRoundedIcon />
 
-                  <Typography variant="subtitle2" sx={{ opacity: 0.92 }}>
+                  <Typography
+                    variant="subtitle2"
+                    sx={{
+                      opacity: 0.92,
+                    }}
+                  >
                     Exclusive Deal
                   </Typography>
                 </Stack>
@@ -780,7 +673,7 @@ export default function HeroSection() {
                     mt: 2,
                   }}
                 >
-                  {featuredOffer?.title || "Up to 40% OFF"}
+                  {featuredOffer?.title || hero.offerTitle || "Up to 40% OFF"}
                 </Typography>
 
                 <Typography
@@ -792,12 +685,12 @@ export default function HeroSection() {
                 >
                   {featuredOffer?.couponCode
                     ? `Use ${featuredOffer.couponCode}`
-                    : "Limited-time premium offers."}
+                    : hero.offerDescription || "Limited-time premium offers."}
                 </Typography>
               </Paper>
             )}
 
-            {/* RATING */}
+            {/* Rating Card */}
 
             <Paper
               elevation={0}
@@ -853,7 +746,7 @@ export default function HeroSection() {
               </Stack>
             </Paper>
 
-            {/* FLOATING PRODUCT */}
+            {/* Floating Collection */}
 
             <Paper
               elevation={0}
@@ -892,26 +785,12 @@ export default function HeroSection() {
               </Typography>
 
               <Typography fontWeight={800}>
-                {collections?.[0]?.name || "Premium Picks"}
+                {collections?.[0]?.name ||
+                  hero.featuredCollection ||
+                  "Premium Picks"}
               </Typography>
             </Paper>
           </Box>
-
-          <Box
-            sx={{
-              position: "relative",
-
-              minHeight: {
-                xs: 500,
-                md: 760,
-              },
-
-              order: {
-                xs: 2,
-                lg: reverse ? 1 : 2,
-              },
-            }}
-          ></Box>
         </Box>
       </Container>
     </Box>

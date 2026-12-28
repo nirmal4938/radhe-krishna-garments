@@ -1,40 +1,50 @@
-// src/components/CollectionSection.jsx
+// src/components/Home/CollectionSection.jsx
 
-import { useContext } from "react";
-import { Box, Button, Card, CardMedia, Container, Grid } from "@mui/material";
+import {
+  Box,
+  Button,
+  Card,
+  CardContent,
+  CardMedia,
+  Container,
+  Grid,
+  Typography,
+} from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import CollectionsOutlinedIcon from "@mui/icons-material/CollectionsOutlined";
 
-import StorefrontContext from "../../context/StorefrontContext";
-
-export const CollectionSection = () => {
+export const CollectionSection = ({ data = [] }) => {
   const theme = useTheme();
-  const { collections = [] } = useContext(StorefrontContext);
 
   const collectionTheme = theme.custom?.collections ?? {};
 
-  const displayCollections =
-    collections.length > 0
-      ? collections
+  const collections =
+    data.length > 0
+      ? data
       : Array.from({ length: 4 }, (_, index) => ({
-          _id: `placeholder-${index}`,
+          id: `placeholder-${index}`,
           name: "Coming Soon",
+          description: "New collection arriving soon.",
           image: null,
           isPlaceholder: true,
         }));
 
   return (
     <Box
+      component="section"
       sx={{
-        py: { xs: 5, md: 8 },
+        py: {
+          xs: 5,
+          md: 8,
+        },
         bgcolor: "background.default",
       }}
     >
       <Container maxWidth="xl">
         <Grid container spacing={3}>
-          {displayCollections.map((collection) => (
+          {collections.map((collection) => (
             <Grid
-              key={collection.id || collection._id}
+              key={collection.id}
               size={{
                 xs: 12,
                 sm: 6,
@@ -45,14 +55,17 @@ export const CollectionSection = () => {
               <Card
                 elevation={collectionTheme.cardElevation ?? 0}
                 sx={{
-                  position: "relative",
-                  height: 320,
+                  height: "100%",
+                  display: "flex",
+                  flexDirection: "column",
+
                   borderRadius:
-                    collectionTheme.cardRadius ?? theme.shape.borderRadius,
+                    collectionTheme.cardRadius ?? theme.shape.borderRadius * 2,
+
                   overflow: "hidden",
-                  cursor: "pointer",
-                  bgcolor: "background.paper",
-                  border: 1,
+
+                  border: "1px solid",
+
                   borderColor: "divider",
 
                   transition: theme.transitions.create(
@@ -63,21 +76,13 @@ export const CollectionSection = () => {
                   ),
 
                   "&:hover": {
-                    transform: "translateY(-6px)",
-                    boxShadow: collectionTheme.hoverShadow ?? 8,
+                    transform: "translateY(-8px)",
+
+                    boxShadow: collectionTheme.hoverShadow ?? theme.shadows[8],
                   },
 
                   "&:hover .collection-image": {
                     transform: "scale(1.06)",
-                  },
-
-                  "&:hover .collection-overlay": {
-                    opacity: 1,
-                  },
-
-                  "&:hover .collection-button": {
-                    opacity: 1,
-                    transform: "translateY(0)",
                   },
                 }}
               >
@@ -88,9 +93,10 @@ export const CollectionSection = () => {
                     alt={collection.name}
                     className="collection-image"
                     sx={{
-                      width: "100%",
-                      height: "100%",
+                      height: 240,
+
                       objectFit: "cover",
+
                       transition: theme.transitions.create("transform", {
                         duration: 500,
                       }),
@@ -100,12 +106,16 @@ export const CollectionSection = () => {
                   <Box
                     className="collection-image"
                     sx={{
-                      width: "100%",
-                      height: "100%",
-                      bgcolor: "grey.100",
+                      height: 240,
+
                       display: "flex",
+
                       alignItems: "center",
+
                       justifyContent: "center",
+
+                      bgcolor: "grey.100",
+
                       transition: theme.transitions.create("transform", {
                         duration: 500,
                       }),
@@ -113,59 +123,47 @@ export const CollectionSection = () => {
                   >
                     <CollectionsOutlinedIcon
                       sx={{
-                        fontSize: 88,
+                        fontSize: 80,
                         color: "text.disabled",
                       }}
                     />
                   </Box>
                 )}
 
-                <Box
-                  className="collection-overlay"
+                <CardContent
                   sx={{
-                    position: "absolute",
-                    inset: 0,
-                    background:
-                      "linear-gradient(to top, rgba(0,0,0,.65), rgba(0,0,0,.08))",
-                    opacity: 0,
-                    transition: theme.transitions.create("opacity"),
-                  }}
-                />
+                    flexGrow: 1,
 
-                <Box
-                  sx={{
-                    position: "absolute",
-                    bottom: 24,
-                    left: 0,
-                    right: 0,
                     display: "flex",
-                    justifyContent: "center",
-                    px: 3,
+
+                    flexDirection: "column",
                   }}
                 >
-                  <Button
-                    className="collection-button"
-                    variant="contained"
-                    color="primary"
-                    disabled={collection.isPlaceholder}
+                  <Typography variant="h6" fontWeight={700} gutterBottom>
+                    {collection.name}
+                  </Typography>
+
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
                     sx={{
-                      minWidth: 180,
-                      fontWeight: 600,
-                      opacity: 0,
-                      transform: "translateY(24px)",
-                      transition: theme.transitions.create(
-                        ["opacity", "transform"],
-                        {
-                          duration: theme.transitions.duration.short,
-                        },
-                      ),
+                      flexGrow: 1,
+                      mb: 3,
                     }}
+                  >
+                    {collection.description}
+                  </Typography>
+
+                  <Button
+                    fullWidth
+                    variant="contained"
+                    disabled={collection.isPlaceholder}
                   >
                     {collection.isPlaceholder
                       ? "Coming Soon"
                       : "Shop Collection"}
                   </Button>
-                </Box>
+                </CardContent>
               </Card>
             </Grid>
           ))}
